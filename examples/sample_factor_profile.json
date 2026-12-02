@@ -1,0 +1,26 @@
+[
+  {
+    "page": 1,
+    "source": "synthetic_factor_card.png",
+    "profile": "factor-calendar",
+    "title": "Sharpe Ratio",
+    "markdown": "*Jan. | 星期三 | 1月 01*\n\n## Sharpe Ratio [绩效-风险调整类]\n\n$$\\text{SR} = \\frac{\\mathbb{E}[R_p - R_f]}{\\sigma_p}$$\n\n### 其中\n\n- $R_p$ 为投资组合收益率；\n- $R_f$ 为无风险收益率；\n- $\\sigma_p$ 为组合超额收益标准差。\n\n### 说明\n\n用于度量承担单位总风险所获得的超额回报。\n\n### 参考文献\n\nSharpe, W. F., 1966, Mutual Fund Performance, Journal of Business, 39(1), 119-138.",
+    "text": "Jan. | 星期三 | 1月 01\n\nSharpe Ratio [绩效-风险调整类]\n\n$$\\text{SR} = \\frac{\\mathbb{E}[R_p - R_f]}{\\sigma_p}$$\n\n其中\n$R_p$ 为投资组合收益率；\n$R_f$ 为无风险收益率；\n$\\sigma_p$ 为组合超额收益标准差。\n\n说明\n用于度量承担单位总风险所获得的超额回报。\n\n【参考文献】\nSharpe, W. F., 1966, Mutual Fund Performance, Journal of Business, 39(1), 119-138.",
+    "formulas_latex": [
+      "\\text{SR} = \\frac{\\mathbb{E}[R_p - R_f]}{\\sigma_p}"
+    ],
+    "latex_balanced": true,
+    "needs_review": false,
+    "fields": {
+      "date": "Jan. | 星期三 | 1月 01",
+      "category": "绩效-风险调整类",
+      "definitions": [
+        "$R_p$ 为投资组合收益率；",
+        "$R_f$ 为无风险收益率；",
+        "$\\sigma_p$ 为组合超额收益标准差。"
+      ],
+      "explanation": "用于度量承担单位总风险所获得的超额回报。",
+      "reference": "Sharpe, W. F., 1966, Mutual Fund Performance, Journal of Business, 39(1), 119-138."
+    }
+  }
+]

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lowvram-doc-ocr"
+version = "0.1.0"
+description = "Low-VRAM (~2.3 GB) local PDF/image OCR to Markdown & LaTeX JSON using PaddleOCR-VL with pluggable layout profiles"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "torch>=2.5.0",
+  "transformers==4.57.6",
+  "pillow>=10.0",
+  "numpy>=1.26",
+  "einops",
+  "safetensors",
+  "accelerate",
+  "modelscope",
+  "huggingface-hub",
+]
+
+[project.scripts]
+lowvram-ocr = "lowvram_ocr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

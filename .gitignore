@@ -1,0 +1,16 @@
+.venv/
+models/
+hf_cache/
+out/
+pages/
+*.pdf
+*.safetensors
+*.bin
+*.pt
+*.jsonl
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+*.egg-info/
+.tmp*/
