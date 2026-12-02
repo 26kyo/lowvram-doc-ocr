@@ -11,13 +11,27 @@ Low-VRAM (~2.3 GB) local PDF and scanned-image OCR workflow powered by [PaddleOC
 
 ## Quickstart
 
-### 1. Install dependencies
+### 1. Install dependencies (Linux & WSL2)
 
 Requires Python >= 3.12 and `poppler-utils` (`pdftoppm` / `pdfimages`) for PDF inputs:
 
 ```bash
-uv sync
+sudo apt install -y poppler-utils
+bash scripts/setup_linux.sh
 ```
+
+`scripts/setup_linux.sh` automatically detects your GPU generation (NVIDIA Pascal through Blackwell RTX 50xx, AMD ROCm, or CPU), installs the matching PyTorch wheel (`cu124`/`cu126`/`cu128`/`rocm6.2`), and runs `lowvram-ocr doctor` to verify GPU kernels.
+
+| Hardware | PyTorch Wheel | Auto Precision (`--dtype auto`) | Notes |
+| :--- | :--- | :--- | :--- |
+| RTX 50xx (`sm_120`, Blackwell) | `cu128` (`torch >= 2.7`) | `bfloat16` + `sdpa` | Requires host NVIDIA driver CUDA >= 12.8 |
+| RTX 30/40, A100, H100, L40S (`sm_80-90`) | `cu124`–`cu128` | `bfloat16` + `sdpa` | ~2.25 GB peak VRAM |
+| RTX 20, GTX 16, T4, V100 (`sm_70-75`) | `cu121`–`cu128` | `float16` + `sdpa` | Automatic fp16 without overflow |
+| GTX 10xx, P100 (`sm_60-61`) | `cu124` (`torch == 2.6.0`) | `float32` + `sdpa` | Safe fp32 fallback (~4.5 GB VRAM) |
+| AMD ROCm (`/dev/kfd`) | `rocm6.2` | `bfloat16` or `float16` | Auto-detected via `rocm-smi` / `/dev/kfd` |
+| CPU | `cpu` | `float32` + `eager` | Slow fallback when no GPU is present |
+
+On multi-GPU machines or 4–6 GB cards, pass `--device cuda:1` and/or `--max-width 768`. Run `uv run lowvram-ocr doctor` anytime to inspect active GPUs and kernel status.
 
 ### 2. Download PaddleOCR-VL (~2.0 GB)
 

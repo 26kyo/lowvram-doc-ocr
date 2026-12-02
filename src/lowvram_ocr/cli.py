@@ -6,6 +6,7 @@ import argparse
 import os
 from pathlib import Path
 
+from .engine import collect_environment_report
 from .profiles import PROFILES
 from .runner import load_records_file, run_pipeline, summarize_records
 
@@ -53,12 +54,18 @@ def _build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--max-width", type=int, default=1024, help="Max image width fed to model (default: 1024).")
     run_p.add_argument("--pdf-engine", choices=("pdftoppm", "pdfimages"), default="pdftoppm")
     run_p.add_argument("--dpi", type=int, default=200, help="DPI when rasterizing PDFs with pdftoppm.")
-    run_p.add_argument("--device", default="auto", help="Torch device: auto, cuda, or cpu.")
-    run_p.add_argument("--dtype", choices=("bf16", "fp16", "fp32"), default="bf16")
+    run_p.add_argument("--device", default="auto", help="Torch device: auto, cuda, cuda:N, or cpu.")
+    run_p.add_argument("--dtype", choices=("auto", "bf16", "fp16", "fp32"), default="auto")
+    run_p.add_argument("--attn", choices=("auto", "sdpa", "eager"), default="auto")
     run_p.add_argument("--overwrite", action="store_true", help="Ignore pages.jsonl checkpoint and rerun.")
 
     audit_p = sub.add_parser("audit", help="Inspect quality metrics and pages flagged for review.")
     audit_p.add_argument("path", type=Path, help="Path to result.json or pages.jsonl.")
+
+    doc_p = sub.add_parser("doctor", help="Check Python, PyTorch, GPU compatibility, and Poppler tools.")
+    doc_p.add_argument("--device", default="auto", help="Torch device to verify (default: auto).")
+    doc_p.add_argument("--dtype", choices=("auto", "bf16", "fp16", "fp32"), default="auto")
+    doc_p.add_argument("--attn", choices=("auto", "sdpa", "eager"), default="auto")
 
     sub.add_parser("profiles", help="List built-in layout profiles and custom plugin contract.")
     return parser
@@ -83,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             dpi=args.dpi,
             device=args.device,
             dtype=args.dtype,
+            attn=args.attn,
             overwrite=args.overwrite,
         )
         return 0
@@ -97,6 +105,21 @@ def main(argv: list[str] | None = None) -> int:
         for pg, reasons in summary["review_pages"]:
             print(f"  page {pg:03d}: {', '.join(reasons)}")
         return 0
+
+    if args.command == "doctor":
+        rep = collect_environment_report(device=args.device, dtype=args.dtype, attn=args.attn)
+        print(f"Python: {rep['python']} | PyTorch: {rep['torch']} | CUDA: {rep['cuda_version']} | ROCm: {rep['hip_version']}")
+        print(f"Poppler: pdftoppm={rep['pdftoppm']} pdfimages={rep['pdfimages']}")
+        if rep["gpus"]:
+            for g in rep["gpus"]:
+                print(f"GPU[{g['index']}]: {g['name']} (sm_{g['capability'].replace('.', '')}, {g['vram_gb']} GB)")
+        else:
+            print("GPU: none detected (running CPU fallback)")
+        print(f"Selected: device={rep['resolved_device']} dtype={rep['resolved_dtype']} attn={rep['resolved_attn']}")
+        print(f"Kernel check: {'PASS' if rep['kernel_ok'] else 'FAIL'}")
+        if rep["kernel_error"]:
+            print(f"Error: {rep['kernel_error']}")
+        return 0 if rep["kernel_ok"] else 1
 
     if args.command == "profiles":
         print("Built-in profiles:")

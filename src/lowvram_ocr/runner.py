@@ -93,7 +93,8 @@ def run_pipeline(
     pdf_engine: str = "pdftoppm",
     dpi: int = 200,
     device: str = "auto",
-    dtype: str = "bf16",
+    dtype: str = "auto",
+    attn: str = "auto",
     overwrite: bool = False,
 ) -> dict:
     """Run resumable OCR extraction over a PDF, image directory, or single image."""
@@ -129,9 +130,9 @@ def run_pipeline(
 
     if todo:
         t_load = time.perf_counter()
-        engine = OCREngine(model_dir=model_dir, device=device, dtype=dtype)
+        engine = OCREngine(model_dir=model_dir, device=device, dtype=dtype, attn=attn)
         print(
-            f"Loaded {model_dir} on {engine.device} ({dtype}) in {time.perf_counter() - t_load:.1f}s",
+            f"Loaded {model_dir} [{engine.hardware_summary}] in {time.perf_counter() - t_load:.1f}s",
             flush=True,
         )
 

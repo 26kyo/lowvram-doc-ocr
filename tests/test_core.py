@@ -8,7 +8,9 @@ import tempfile
 import unittest
 
 import numpy as np
+import torch
 
+from lowvram_ocr.engine import normalize_device, resolve_attn, resolve_dtype
 from lowvram_ocr.input_pages import collect_input_pages, parse_page_spec
 from lowvram_ocr.latex_clean import (
     clean_paddle_latex,
@@ -140,6 +142,26 @@ class ProfilesAndRunnerTests(unittest.TestCase):
             summary = summarize_records(loaded)
             self.assertEqual(summary["needs_review"], 1)
             self.assertEqual(summary["review_pages"], [(1, ["unbalanced_latex"])])
+
+
+class RuntimeSelectionTests(unittest.TestCase):
+    def test_resolve_dtype_by_gpu_generation(self) -> None:
+        self.assertEqual(resolve_dtype("cuda:0", "auto", is_rocm=False, bf16_ok=True, capability=(12, 0)), torch.bfloat16)
+        self.assertEqual(resolve_dtype("cuda:0", "auto", is_rocm=False, bf16_ok=True, capability=(8, 9)), torch.bfloat16)
+        self.assertEqual(resolve_dtype("cuda:0", "auto", is_rocm=False, bf16_ok=False, capability=(7, 5)), torch.float16)
+        self.assertEqual(resolve_dtype("cuda:0", "auto", is_rocm=False, bf16_ok=False, capability=(6, 1)), torch.float32)
+        self.assertEqual(resolve_dtype("cuda:0", "auto", is_rocm=True, bf16_ok=True, capability=(9, 4)), torch.bfloat16)
+        self.assertEqual(resolve_dtype("cuda:0", "auto", is_rocm=True, bf16_ok=False, capability=(9, 0)), torch.float16)
+        self.assertEqual(resolve_dtype("cuda:0", "fp16", is_rocm=False, bf16_ok=True, capability=(8, 9)), torch.float16)
+        self.assertEqual(resolve_dtype("cpu", "auto", is_rocm=False, bf16_ok=False, capability=None), torch.float32)
+
+    def test_resolve_attn_and_device_normalization(self) -> None:
+        self.assertEqual(resolve_attn("cuda:0", "auto"), "sdpa")
+        self.assertEqual(resolve_attn("cpu", "auto"), "eager")
+        self.assertEqual(resolve_attn("cuda:0", "eager"), "eager")
+        self.assertEqual(normalize_device("cuda"), "cuda:0")
+        self.assertEqual(normalize_device("cuda:2"), "cuda:2")
+        self.assertEqual(normalize_device("cpu"), "cpu")
 
 
 if __name__ == "__main__":
